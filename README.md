@@ -67,3 +67,15 @@ cp .env.example .env
 
 Uruchom serwer deweloperski frontendu:
 npm run dev
+
+# Boardgames DB (Katalog Gier Planszowych)
+
+Projekt składa się z backendu stworzonego w **Django REST Framework** oraz frontendu w **React (Vite)**.
+
+## Wymagania wstępne
+* Frontend wymaga działającego backendu Django do poprawnego pobierania danych o grach.
+
+## Konfiguracja zmiennych środowiskowych
+W głównym folderze projektu należy utworzyć plik `.env` zawierający:
+```env
+SECRET_KEY=twoj-tajny-klucz-django

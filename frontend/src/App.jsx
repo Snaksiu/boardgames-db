@@ -1,23 +1,56 @@
-import { useState } from 'react';
-import { initialGames } from './data';
+import React, { useState, useEffect } from 'react';
 import { GameCard } from './components/GameCard';
 
-function App() {
+export default function App() {
+  const [games, setGames] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
   const [selectedGame, setSelectedGame] = useState(null);
 
-  // Wyliczenie unikalnych kategorii z danych
-  const categories = [...new Set(initialGames.map(g => g.category))];
+  // Funkcja pobierająca dane z backendu (obsługa stanów + przycisk ponowienia)
+  const loadGames = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await fetch('http://127.0.0.1:8000/api/games/');
+      if (!response.ok) {
+        throw new Error(`Błąd serwera: ${response.status}`);
+      }
+      const data = await response.json();
+      setGames(data);
+    } catch (err) {
+      console.error("Błąd fetch:", err);
+      setError("Nie udało się pobrać danych z serwera. Sprawdź, czy backend jest uruchomiony.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
-  // Połączone filtrowanie (wyszukiwarka + kategoria)
-  const filteredGames = initialGames.filter(game => {
-    const matchesSearch = game.title.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCategory = selectedCategory === "" || game.category === selectedCategory;
-    return matchesSearch && matchesCategory;
-  });
+  useEffect(() => {
+    loadGames();
+  }, []);
 
-  // Widok szczegółów (Zadanie 8)
+  // 1. Stan ładowania (po polsku)
+  if (loading) {
+    return <div style={{ padding: '20px', textAlign: 'center' }}>Ładowanie gry i danych...</div>;
+  }
+
+  // 2. Stan błędu wraz z przyciskiem ponowienia (Zadanie 5)
+  if (error) {
+    return (
+      <div style={{ padding: '20px', textAlign: 'center', color: 'red' }}>
+        <p>{error}</p>
+        <button onClick={loadGames} style={{ padding: '10px 20px', cursor: 'pointer' }}>
+          Spróbuj ponownie
+        </button>
+      </div>
+    );
+  }
+
+  // Widok szczegółów gry (Zadanie 8)
   if (selectedGame) {
     return (
       <div style={{ padding: '20px' }}>
@@ -33,12 +66,22 @@ function App() {
     );
   }
 
+  // Wyliczenie unikalnych kategorii z pobranych danych z serwera
+  const categories = [...new Set(games.map(g => g.category))];
+
+  // Połączone filtrowanie (wyszukiwarka + kategoria)
+  const filteredGames = games.filter(game => {
+    const matchesSearch = game.title.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesCategory = selectedCategory === "" || game.category === selectedCategory;
+    return matchesSearch && matchesCategory;
+  });
+
   // Główny widok listy z filtrami
   return (
     <div style={{ padding: '20px' }}>
       <h1>Katalog Gier Planszowych</h1>
 
-      {/* Wyszukiwarka tekstowa (Zadanie 6) */}
+      {/* Wyszukiwarka tekstowa */}
       <div style={{ marginBottom: '15px' }}>
         <input 
           type="text" 
@@ -48,7 +91,7 @@ function App() {
           style={{ padding: '8px', marginRight: '10px', width: '200px' }}
         />
 
-        {/* Filtr rozwijany kategorii (Zadanie 7) */}
+        {/* Filtr rozwijany kategorii */}
         <select 
           value={selectedCategory} 
           onChange={(e) => setSelectedCategory(e.target.value)}
@@ -61,12 +104,12 @@ function App() {
         </select>
       </div>
 
-      {/* Komunikat, gdy nic nie pasuje do filtrów */}
+      {/* 3. Stan pustej listy (po polsku) */}
       {filteredGames.length === 0 && (
         <p style={{ color: 'red' }}>Brak gier spełniających kryteria wyszukiwania.</p>
       )}
 
-      {/* Lista gier renderowana przez map() (Zadanie 4) */}
+      {/* Lista gier renderowana przez map() */}
       <div style={{ display: 'flex', flexWrap: 'wrap' }}>
         {filteredGames.map(game => (
           <GameCard 
@@ -79,16 +122,3 @@ function App() {
     </div>
   );
 }
-import { useEffect } from 'react';
-
-// wewnątrz komponentu App:
-useEffect(() => {
-  fetch('http://127.0.0.1:8000/api/games/')
-    .then(res => res.json())
-    .then(data => console.log(data))
-    .catch(err => console.error("Błąd fetch:", err));
-}, []);
-
-
-
-export default App;

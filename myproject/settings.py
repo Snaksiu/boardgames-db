@@ -11,16 +11,17 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 from pathlib import Path
+import os
+from dotenv import load_dotenv  # <-- 1. Musi być ten import
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# Wczytaj plik .env z głównego folderu projektu
+load_dotenv(os.path.join(BASE_DIR, '.env'))  # <-- 2. To wczytuje zmienne
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
-
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-@k@-@lte--#d##cpf9w5xr4s2b-z(ftawhc3ypb(r3mze(ta(l'
+# Pobranie klucza po wczytaniu pliku
+SECRET_KEY = os.environ['SECRET_KEY']
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
