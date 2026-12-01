@@ -16,3 +16,13 @@ Wywołanie findViewById przeszukuje drzewo widoków pliku XML, co jest operacją
 | **Przejście do szczegółów** | Wybór elementu zmienia stan widoku lub przekazuje obiekt/identyfikator w nawigacji. | Kliknięcie uruchamia nową `Activity` za pomocą `Intent` z przekazanym identyfikatorem przez `putExtra()`. |
 | **Formatowanie liczb** | Wartości formatuje się bezpośrednio w wyrażeniach JavaScript wewnątrz JSX. | Liczby formatuje się w kodzie Javy (np. przez `String.format`) przed przypisaniem ich do `TextView`. |
 | **Odświeżenie widoku po zmianie danych** | Aktualizacja stanu przez `useState` automatycznie przerenderowuje komponent. | Po zmianie listy w adapterze wywołuje się `notifyDataSetChanged()`, aby odświeżyć widoczne pozycje. |
+
+## Zadanie 1 – połączenie
+Użyłem adresu `http://10.0.2.2:8000/` (lub portu, na którym działa serwer), ponieważ na emulatorze Androida `127.0.0.1` / `localhost` oznacza sam emulator, a nie komputer hosta, na którym uruchomiony jest backend.
+
+## Zadanie 3 – klient Retrofit
+Obiekt Retrofit tworzymy raz w postaci singletonu, ponieważ jego budowanie inicjalizuje m.in. konfigurację konwerterów, fabryk wywołań i pulę połączeń sieciowych, co byłoby kosztowne i zbędne przy każdym zapytaniu. Wspólna instancja oszczędza pamięć oraz czas wykonania żądań i ułatwia centralne zarządzanie konfiguracją połączenia w całej aplikacji.
+
+## Zadanie 6 – dowody działania
+![Ładowanie](screenshots/ladowanie.png)
+![Błąd przy wyłączonym backendzie](screenshots/blad.png)
